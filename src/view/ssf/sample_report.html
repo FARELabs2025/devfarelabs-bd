@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sample Submission Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Verdana, Arial, "DejaVu Sans", "Liberation Sans", "FreeSans", sans-serif;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .hidden-element {
+      display: none;
+    }
+
+    .wrap-text {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    th,
+    td,
+    p,
+    span,
+    div {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .new-page {
+      page-break-before: always;
+    }
+
+    .page {
+      min-height: 99vh;
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .seal-section {
+      margin-top: auto;
+      min-height: 90px;
+      page-break-inside: avoid;
+      padding-top: 20px;
+    }
+
+    /* Ensure proper page breaks */
+    .page-break-inside-avoid {
+      page-break-inside: avoid;
+    }
+
+    /* Content section - flexible to allow seal section to stick to bottom */
+    .content {
+      flex: 0 0 auto;
+    }
+    
+    /* Annexure signature section - keep as a footer row on the annexure page */
+    .annexure-signature-section {
+      page-break-inside: avoid;
+      margin-top: auto;
+      padding-top: 16px;
+      padding-bottom: 0;
+      min-height: 32px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .seal-section.annexure-signature-section {
+      margin-top: auto;
+      min-height: 32px;
+      padding-top: 16px;
+      padding-bottom: 0;
+    }
+    
+    /* Exporter section specific styling to preserve footer placement */
+    #exporter-section {
+      min-height: 99vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    #exporter-section .content {
+      margin-bottom: 0px !important;
+      padding-bottom: 4px !important;
+      flex: 0 0 auto;
+    }
+
+    /* Exporter page seal spacing */
+    #exporter-section .seal-section {
+      margin-top: auto;
+      min-height: 32px;
+      padding-top: 10px;
+      padding-bottom: 0;
+    }
+    
+    /* Better page break control for annexure */
+    @media print {
+      #exporter-section table {
+        page-break-after: auto;
+        page-break-inside: auto;
+        margin-bottom: 2px;
+      }
+
+      #exporter-section table th,
+      #exporter-section table td {
+        line-height: 1.1 !important;
+      }
+
+      #exporter-section tbody tr {
+        break-inside: avoid;
+      }
+      #exporter-section thead { 
+        display: table-header-group;
+      }
+      
+      .annexure-signature-section {
+        page-break-before: avoid;
+        break-inside: avoid;
+        margin-top: auto !important;
+        padding-top: 12px !important;
+        padding-bottom: 0 !important;
+        min-height: 28px !important;
+        width: 100% !important;
+      }
+
+      .seal-section.annexure-signature-section {
+        margin-top: auto !important;
+        min-height: 28px !important;
+        padding-top: 12px !important;
+        padding-bottom: 0 !important;
+      }
+      
+      /* Ensure annexure starts on a new page */
+      #exporter-section {
+        page-break-before: always !important;
+        page-break-after: avoid;
+      }
+      
+      /* Prevent orphan signatures */
+      #exporter-section .page {
+        min-height: 99vh;
+      }
+      
+      /* Ensure exporter signature follows the annexure table without a large empty gap */
+      #exporter-section {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+
+      #exporter-section .content {
+        flex: 0 0 auto !important;
+        padding-bottom: 2px !important;
+      }
+
+      #exporter-section .seal-section {
+        margin-top: auto !important;
+        min-height: 28px !important;
+        padding-top: 12px !important;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        min-height: 99vh;
+      }
+      
+      .seal-section {
+        margin-top: auto !important;
+        break-inside: avoid;
+      }
+    }
+
+    /* General seal section rules for other pages (not annexure) */
+    .page:not(#exporter-section) .seal-section {
+      break-inside: avoid;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+    
+    /* Ensure first page signature section stays at bottom */
+    .page:first-of-type {
+      min-height: 99vh;
+    }
+    
+    .page:first-of-type .seal-section {
+      margin-top: auto;
+    }
+
+    /* Clean spacing and wrapping for exporter table */
+    #exporter-section table {
+      margin-bottom: 4px;
+      table-layout: fixed;
+      width: 100%;
+    }
+    #exporter-section td,
+    #exporter-section th {
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
+    }
+
+    #exporter-section h2 {
+      margin-top: 2px;
+      margin-bottom: 2px;
+    }
+
+    #exporter-section table th {
+      padding-top: 3px !important;
+      padding-bottom: 3px !important;
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      font-size: 10.5px !important;
+    }
+
+    #exporter-section table td {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      font-size: 10.5px !important;
+      line-height: 1.1 !important;
+    }
+
+    /* Hide any duplicate footer content */
+    .footer {
+      display: none !important;
+    }
+
+    /* Ensure PDF footer is properly displayed */
+    #pdf-footer {
+      display: block !important;
+    }
+
+    /* Only table headers should be bold; inner table cell content should be normal weight */
+    table tbody td {
+      font-weight: normal !important;
+    }
+
+    /* Compact styling for parameter details table */
+    /* .parameter-details-table th {
+      padding-top: 2 !important;
+      padding-bottom: 2px !important;
+    }
+
+    .parameter-details-table td {
+      padding-top: 0px !important;
+      padding-bottom: 0px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+      line-height: 1.1 !important;
+    } */
+  </style>
+</head>
+
+<body class="bg-white text-black text-xs font-semibold px-2">
+  <div class="page">
+    <div class="content">
+      <h2 class="underline font-semibold text-center text-sm">
+        SAMPLE SUBMISSION FORM
+      </h2>
+
+      <p class="section mb-2 mt-1">
+        1. Sample Submission Form No.:
+        <span class="content">$${{ssfNumber}}</span>
+      </p>
+
+      <div class="grid grid-cols-2 gap-y-2 gap-x-2 w-full">
+        <div class="font-semibold">BD Manager's Name: $${{managerName}}</div>
+        <div class="font-semibold">Date: $${{bookingDate}}</div>
+
+        <div class="font-semibold">Company Name: $${{companyName}}</div>
+        <div class="font-semibold">GST Number: $${{gst}}</div>
+        <div class="font-semibold">Quotation Number: $${{quotationNumber}}</div>
+        <div class="font-semibold">Quotation Date: $${{quotationDate}}</div>
+        <div class="font-semibold">Source of Lead: $${{sourceOfLead}}</div>
+        <div class="font-semibold">Any Consultant: $${{consultant}}</div>
+
+        <div class="font-semibold">
+          Sampling Location & Packaging Details: $${{samplingAddress}}
+        </div>
+        <div class="font-semibold">
+          Invoice Address Details: $${{invoiceAddress}}
+        </div>
+
+        <div class="font-semibold">
+          Reporting Address Details: $${{reportingAddress}}
+        </div>
+        <div class="font-semibold">
+          Courier Address Details: $${{courierAddress}}
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-y-2 my-2">
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+          <p class="break-words">Purpose of Testing: $${{purposeOfTesting}}</p>
+          <p id="exportCountryField" class="break-words">Name of Exporting Country: $${{exportCountry}}</p>
+          <p id="exportTypeField" class="break-words">Purpose of Export: $${{exportType}}</p>
+          <p id="fssaiPurposeField" class="break-words">FSSAI Purpose: $${{fssaiPurpose}}</p>
+        </div>
+        <p id="eicField" class="break-words">
+          For submission of reports to EIC Issuance of Health Certificate:
+          $${{eic}}
+        </p>
+      </div>
+
+      $${{contactPersonTable}}
+
+      <p class="section my-2">
+        2. List of submitted samples for the testing:
+      </p>
+      <table class="w-full border border-black text-left my-2">
+        <thead>
+          <tr class="bg-gray-200">
+            $${{sampleTableHeader}}
+          </tr>
+        </thead>
+        <tbody>
+          $${{sampleRows}}
+        </tbody>
+      </table>
+
+      <div class="mx-auto space-y-2 mt-2">
+        <p class="font-semibold">Type of Sample: $${{sampleType}}</p>
+        <p class="font-semibold hidden-element" id="sampleCollectionMethodSection">
+          $${{sampleCollectionMethodNumber}}. Sample Collection Method: $${{sampleCollectionMethod}}
+        </p>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+          <p class="font-semibold text-left">
+            $${{sampleReceivingMethodNumber}}. Sample Receiving Method: $${{sampleReceivingMethod}}
+          </p>
+          <p class="font-semibold text-left">
+            Tracking ID: $${{trackingId}}
+          </p>
+          <p class="font-semibold text-left">
+            Executive Name: $${{samplingExecutive}}
+          </p>
+          <p class="font-semibold text-left">
+            Executive Mobile: $${{samplingExecutiveMobile}}
+          </p>
+            
+          
+        </div>
+
+        <p class="font-semibold">
+          Documents: $${{documents}}
+        </p>
+       
+        <p class="font-semibold">
+          $${{conformityNumber}}. Conformity Statement Required:
+          <span class="font-normal"> $${{conformity}} </span>
+        </p>
+
+        <p class="font-semibold">
+          $${{approvedRateNumber}}. Approved Rate:......+GST per sample *....... Sampling charges
+          applicable: Yes/ No (if yes) Rs*...........
+        </p>
+        <p class="font-semibold">
+          $${{instructionsNumber}}. Any Other Instructions: $${{instructions}}
+        </p>
+      </div>
+    </div>
+    <div class="seal-section">
+      <div class="flex items-start pt-4">
+        <p class="text-xs font-normal w-1/2 text-left italic">
+          Name & Signature of Sampling Executive
+        </p>
+        <p class="text-xs font-normal w-1/2 text-right italic">
+          Name & Signature of Unit Representative
+        </p>
+      </div>
+      <div class="flex justify-between pt-6">
+        <p class="font-semibold">Received By</p>
+        <p class="font-semibold">Signature</p>
+      </div>
+    </div>
+  </div>
+  <div class="page new-page">
+    <div class="content">
+      <h2 class="underline font-semibold text-center text-sm mb-4">
+        To be filled by the Laboratory
+      </h2>
+
+      <p class="section font-semibold my-2 text-xs">
+        $${{sampleParameterDetailsNumber}}. Sample & Parameter Details:
+      </p>
+
+      <table class="w-full border border-black text-left my-2 parameter-details-table">
+        <thead>
+          <tr class="bg-gray-200">
+            <th class="border border-black px-2 py-1 text-left text-nowrap">S. No.</th>
+            <th class="border border-black px-2 py-1 text-left">
+              Sample Name & its Location
+            </th>
+            <th class="border border-black px-2 py-1 text-left">
+              Chemical/Biological/Radiological Parameters
+            </th>
+            <!-- <th class="border border-black px-2 py-2 text-left">
+              Mechanical/Electrical Parameters
+            </th> -->
+            <th class="border border-black px-2 py-1 text-left">
+              Test Protocol
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          $${{parameterRows}}
+        </tbody>
+      </table>
+
+      <p class="section font-semibold my-2 text-xs">
+        $${{additionalInfoNumber}}. Additional Information (if any)
+      </p>
+
+      <div class="border-b-2 border-dotted border-gray-700 w-full mb-4"></div>
+      <div class="border-b-2 border-dotted border-gray-700 w-full mb-4"></div>
+      <div class="border-b-2 border-dotted border-gray-700 w-full mb-4"></div>
+      <div class="border-b-2 border-dotted border-gray-700 w-full mb-4"></div>
+
+      <p class="section font-semibold my-2 text-xs">
+        $${{potableWaterInfoNumber}}. Additional Information (In Case of Potable/Drinking Water):
+      </p>
+
+      <p class="ml-4 my-2">
+        1. Source of Water Sample: Municipal Supply Water / Ground Water /
+        Borewell Water / Any Other Source______________________________
+      </p>
+      <p class="ml-4 my-2">
+        2. Treatment Type: RO Treatment/ Any Membrane
+        Treatment______________________________
+      </p>
+
+      <p class="my-2 text-[10px] font-semibold">Note:</p>
+
+      <ul class="list-[square] pl-5 space-y-1 text-[10px] font-semibold text-gray-700">
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-1:</span>
+          <span class="flex-1 font-semibold">SOP for Method of Sampling for Microbiological & Chemical
+            Examination of Water & Wastewater</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-2:</span>
+          <span class="flex-1 font-semibold">SOP for Method of Sampling and Sample Preparation for
+            Microbiological & Chemical Examination of Food Sample</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-3:</span>
+          <span class="flex-1 font-semibold">SOP for Method of Sample Pick-up</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-4:</span>
+          <span class="flex-1 font-semibold">SOP for Sampling of Indoor Air by HI Airflow Economical
+            Instrument</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-5:</span>
+          <span class="flex-1 font-semibold">SOP for Collection of Hand Swab & Equipment Swab Sample</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/B/D-6:</span>
+          <span class="flex-1 font-semibold">SOP for Soil Sampling</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/ENV/D-01:</span>
+          <span class="flex-1 font-semibold">SOP for Sampling of Ambient Air</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/ENV/D-02:</span>
+          <span class="flex-1 font-semibold">SOP for Sampling of Stack Emissions</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/ENV/D-03:</span>
+          <span class="flex-1 font-semibold">SOP for Sampling of Noise</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-52 flex-shrink-0 font-semibold">FL/SOP/ENV/D-04:</span>
+          <span class="flex-1 font-semibold">SOP for Sampling of Indoor Air</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="page new-page mb-4" id="exporter-section" style="page-break-before: always;">
+    <div class="content">
+      <p class="flex justify-end mt-2 text-sm">Annexure I</p>
+
+      <h2 class="underline font-semibold text-center text-xs my-1 ">
+        Sample Test Request Format from Exporter
+      </h2>
+      <table class="w-full border border-black text-left text-[11px]">
+        <!-- Table Header -->
+        <thead>
+          <tr class="bg-gray-300">
+            <th class="border border-black px-2 py-0.5 w-[7%] text-left">
+              S. No
+            </th>
+            <th class="border border-black px-2 py-0.5 w-[42%] text-left">
+              Description
+            </th>
+            <th class="border border-black px-2 py-0.5 w-[51%] text-left">
+              Details
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Section A: Exporter Details -->
+          <tr class="bg-gray-200">
+            <td class="border border-black p-1.5">A.</td>
+            <td class="border border-black p-1.5">Exporter Details</td>
+            <td class="border border-black p-1.5"></td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">1.</td>
+            <td class="border border-black p-1.5">
+              Name of Processor/ Exporter*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_nameAddress}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">2.</td>
+            <td class="border border-black p-1.5">
+              Address (along with State, City & Zip Code)*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_address}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">3.</td>
+            <td class="border border-black p-1.5">
+              Processor Code*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_code}}
+            </td>
+          </tr>
+
+          <!-- Section B: Importer Details -->
+          <tr class="bg-gray-200">
+            <td class="border border-black p-1.5">B.</td>
+            <td class="border border-black p-1.5">Importer Details</td>
+            <td class="border border-black p-1.5"></td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">4.</td>
+            <td class="border border-black p-1.5">
+              Name of Importer*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{importer_name}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">5.</td>
+            <td class="border border-black p-1.5">
+              Address (along with State, City & Zip Code)*<br>
+              Country*<br>
+              State*<br>
+              City*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{importer_address}}
+            </td>
+          </tr>
+
+          <!-- Section C: General Information -->
+          <tr class="bg-gray-200">
+            <td class="border border-black p-1.5">C.</td>
+            <td class="border border-black p-1.5">General Information</td>
+            <td class="border border-black p-1.5"></td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">6.</td>
+            <td class="border border-black p-1.5">
+              EIC Approval Number*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_eicApproval}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">7.</td>
+            <td class="border border-black p-1.5">
+              Invoice Number (for export)*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_invoiceNumber}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">8.</td>
+            <td class="border border-black p-1.5">
+              Purchase Order No./Contract No.
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_purchaseOrder}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">9.</td>
+            <td class="border border-black p-1.5">
+              Name/ Description of the products<br>
+              Brand Name<br>
+              MFG<br>
+              Expiry<br>
+              Batch/Lot No
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_productDescription}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">10.</td>
+            <td class="border border-black p-1.5">
+              Date & Place of Sampling*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_samplingDate}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">11.</td>
+            <td class="border border-black p-1.5">
+              Date of Sample Receipt
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_sampleReceipt}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">12.</td>
+            <td class="border border-black p-1.5">
+              Condition of Sample (at the time of receipt)
+            </td>
+            <td class="border border-black p-1.5">
+              $${{conditionOfSample}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">13.</td>
+            <td class="border border-black p-1.5">
+              Type & Nature of Product
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_productType}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">14.</td>
+            <td class="border border-black p-1.5">
+              Type of Packing
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_packingType}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">15.</td>
+            <td class="border border-black p-1.5">
+              No. of M/Cs (Serial no. if any)<br>
+              Net weight<br>
+              Gross Wt. of the Consignments*<br>
+              Total No. of Bags of Consignment
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_weight}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">16.</td>
+            <td class="border border-black p-1.5">
+              Code covered in the consignment/Batch No.
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_codeCovered}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">17.</td>
+            <td class="border border-black p-1.5">
+              Batch/ Lot No. on the consignment
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_batchNumber}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">18.</td>
+            <td class="border border-black p-1.5">
+              Grade covered in the consignment (If Applicable)
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_grade}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">19.</td>
+            <td class="border border-black p-1.5">
+              Registration number of Aquaculture Pond/Farm (If Applicable)
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_registrationNumber}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">20.</td>
+            <td class="border border-black p-1.5">
+              No. of cases selected for sampling*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_casesSampled}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">21.</td>
+            <td class="border border-black p-1.5">
+              Sampled cases seal No (If any)<br>
+              CN Code:<br>
+              HS Code:
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_sealNumber}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">22.</td>
+            <td class="border border-black p-1.5">
+              Sampled By (Laboratory/Provided by Customer)
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_sampledBy}}
+            </td>
+          </tr>
+          <tr>
+            <td class="border border-black p-1.5">23.</td>
+            <td class="border border-black p-1.5">
+              Consignments intended for export to (Country Name)*
+            </td>
+            <td class="border border-black p-1.5">
+              $${{exporter_exportCountry}}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Signature Section for Annexure - Static positioning to prevent overlap -->
+    <div class="seal-section annexure-signature-section">
+      <div class="flex w-full justify-between items-end">
+        <div class="text-left">
+          <p class="text-[10px] font-semibold bg-transparent leading-none">Name & Signature of the Customer</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] font-semibold bg-transparent leading-none">Company Seal</p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</body>
+
+</html>

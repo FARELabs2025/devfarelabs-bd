@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+logs/
+uploads/**
+!uploads/.gitkeep
+!uploads/quotations/
+!uploads/quotations/.gitkeep
