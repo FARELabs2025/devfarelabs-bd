@@ -7,7 +7,7 @@ import { browserPool } from "./services/pdf/browserPool";
 
 dotenv.config();
 
-const PORT = process.env.PORT || "3004";
+const PORT = "3004";
 const MONGODB_URI = process.env.MONGODB_URI || "";
 
 const connectDB = async () => {

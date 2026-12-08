@@ -140,6 +140,8 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
     .sheet > thead { display: table-header-group; }
     .sheet > thead > tr > td,
     .sheet > tbody > tr > td { border: 0.6pt solid #000; vertical-align: top; }
+    .sheet > tbody > tr.keep,
+    .sheet > tbody > tr.keep > td { break-inside: avoid; page-break-inside: avoid; }
     .header { padding: 8pt 8pt 6pt; }
     .header-table td { border: none; vertical-align: middle; }
     .logo { width: 150pt; height: auto; max-height: 48pt; }
@@ -192,7 +194,8 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
     .sign-row,
     .sign-row td { break-inside: avoid; page-break-inside: avoid; }
     .sign { padding: 10pt 8pt; }
-    .totals { padding: 4pt 8pt 8pt; }
+    .price { padding: 6pt 8pt 10pt; }
+    .totals { padding: 0; width: 100%; }
     .totals td { border: none; font-size: 8.5pt; padding: 1pt 0; vertical-align: top; }
     .totals .lbl { text-align: left; padding-right: 8pt; }
     .totals .amt { text-align: right; white-space: nowrap; }
@@ -219,7 +222,7 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
       </tr>
     </thead>
     <tbody>
-    <tr>
+    <tr class="keep">
       <td class="cell left">
         <div class="scope"><span class="label">Scope/ Purpose of Purchase:</span> ${escapeHtml(input.scope)}</div>
         ${metaLine("Purchase Order No. and Date", poValue)}
@@ -231,7 +234,7 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
         ${partyBlock("Ship To:", input.shipToName, escapeHtml(input.shipToAddress), escapeHtml(input.shipToGst))}
       </td>
     </tr>
-    <tr>
+    <tr class="keep">
       <td class="cell left">
         ${partyBlock("Bill To:", "FARE Labs Private Limited", BILL_TO_ADDRESS, `GSTIN: ${FARELABS_GSTIN}`)}
       </td>
@@ -260,7 +263,7 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
         </table>
       </td>
     </tr>
-    <tr>
+    <tr class="keep">
       <td class="terms">
         <div class="heading">TERMS &amp; CONDITIONS:</div>
         <p>Delivery Terms :</p>
@@ -275,7 +278,7 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
         <p>Additional Terms: Installation and on site system introduction by factory trained engineers and onsite training will be provided free of cost. The installation and commissioning of the equipment can only commence once all equipment being confirmed on-site and written confirmation that all installation pre-requisites have been taken care of.</p>
         <div class="words">Amount in words: ${escapeHtml(inrWords(total))}</div>
       </td>
-      <td>
+      <td class="price">
         <table class="totals">
           <tr><td class="lbl">Sub Total</td><td class="amt">${rupee(subtotal)}</td></tr>
           <tr><td class="lbl">Packing, Forwarding, Freight &amp; Insurance</td><td class="amt">${rupee(packing)}</td></tr>
@@ -298,7 +301,6 @@ function buildHtml(input: PurchaseOrderPdfInput, logoUri: string): string {
 export async function generatePurchaseOrderPdf(input: PurchaseOrderPdfInput): Promise<Buffer> {
     const logoUri = logoDataUri();
     return renderPdf(buildHtml(input, logoUri), {
-        footerTemplate: "<span></span>",
         margin: {
             top: "18mm",
             right: "11mm",

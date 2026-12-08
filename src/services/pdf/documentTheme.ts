@@ -313,7 +313,23 @@ export const documentCss = `
     .sign-label { margin-top: auto; padding-top: 12px; }
 `;
 
-export async function renderPdf(html: string): Promise<Buffer> {
+const defaultFooterTemplate = `
+                <div style="width:100%; font-family: 'Open Sans', Arial, sans-serif; font-size:9px; color:#555; text-align:center;">
+                    Page <span class="pageNumber"></span> of <span class="totalPages"></span>
+                </div>
+            `;
+
+const defaultPdfMargin = {
+    top: "12mm",
+    right: "15mm",
+    bottom: "18mm",
+    left: "15mm",
+};
+
+export async function renderPdf(
+    html: string,
+    options?: { footerTemplate?: string; margin?: { top: string; right: string; bottom: string; left: string } }
+): Promise<Buffer> {
     const browser = await browserPool.getBrowser();
     let page = null;
 
@@ -342,20 +358,11 @@ export async function renderPdf(html: string): Promise<Buffer> {
         const pdfBuffer = await page.pdf({
             format: "A4",
             printBackground: true,
-            margin: {
-                top: "12mm",
-                right: "15mm",
-                bottom: "18mm",
-                left: "15mm",
-            },
+            margin: options?.margin ?? defaultPdfMargin,
             preferCSSPageSize: true,
             displayHeaderFooter: true,
             headerTemplate: "<span></span>",
-            footerTemplate: `
-                <div style="width:100%; font-family: 'Open Sans', Arial, sans-serif; font-size:9px; color:#555; text-align:center;">
-                    Page <span class="pageNumber"></span> of <span class="totalPages"></span>
-                </div>
-            `,
+            footerTemplate: options?.footerTemplate ?? defaultFooterTemplate,
         });
 
         return Buffer.from(pdfBuffer);

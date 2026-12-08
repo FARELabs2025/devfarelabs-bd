@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import logger from "../../utils/logger";
 import SampleForm from "../../models/sampleForm.model";
+import SsfOutOfScopeOrder from "../../models/ssfOutOfScopeOrder.model";
 import { ObjectId } from "mongodb";
 import userDetailsModel from "../../models/userDetails.model";
 import addressModel from "../../models/address.model";
@@ -872,6 +873,40 @@ export const getSampleFormById = async (req: Request, res: Response) => {
     }
 };
 
+function parameterIsOutOfScope(parameters: { isOutOfScope?: boolean } | { isOutOfScope?: boolean }[] | undefined): boolean {
+    if (!parameters) return false;
+    if (Array.isArray(parameters)) return parameters.some((parameter) => Boolean(parameter.isOutOfScope));
+    return Boolean(parameters.isOutOfScope);
+}
+
+function withOutOfScopeFlag<T extends { _id?: unknown; samples?: { isOutOfScope?: boolean; parameters?: { isOutOfScope?: boolean } | { isOutOfScope?: boolean }[] }[] }>(rows: T[]) {
+    return rows.map((row) => {
+        const { samples = [], ...rest } = row;
+        const hasOutOfScope = samples.some((sample) =>
+            Boolean(sample.isOutOfScope) || parameterIsOutOfScope(sample.parameters)
+        );
+        return { ...rest, hasOutOfScope };
+    });
+}
+
+async function withIndentAction<T extends { _id?: unknown; hasOutOfScope?: boolean }>(rows: T[]) {
+    const ids = rows.map((row) => row._id).filter((id) => id !== undefined && id !== null);
+    const orders = ids.length === 0
+        ? []
+        : await SsfOutOfScopeOrder.find({
+            ssfId: { $in: ids },
+            safeDelete: { $ne: true },
+        }).select("ssfId indentNo complianceStatus").lean();
+    const bySsfId = new Map(orders.map((order) => [String(order.ssfId), order]));
+    return rows.map((row) => {
+        const order = bySsfId.get(String(row._id));
+        const hasIndent = Boolean(order?.indentNo);
+        const locked = order?.complianceStatus === "approved" || order?.complianceStatus === "closed";
+        const indentAction = hasIndent && locked ? "view" : row.hasOutOfScope ? "create" : null;
+        return { ...row, indentAction };
+    });
+}
+
 export const samplesByUserId = async (req: Request, res: Response) => {
     try {
         const { userId } = req.body;
@@ -896,7 +931,7 @@ export const samplesByUserId = async (req: Request, res: Response) => {
             isDeleted: { $ne: true }
         })
             .select(
-                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status"
+                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
             ).populate({
                 path: "samplingAddress",
                 select: "country state",
@@ -905,7 +940,7 @@ export const samplesByUserId = async (req: Request, res: Response) => {
 
         return res.status(200).json({
             status: true,
-            data: samples,
+            data: await withIndentAction(withOutOfScopeFlag(samples)),
         });
     } catch (error) {
         console.error(error);
@@ -945,7 +980,7 @@ export const samplesByManagerId = async (req: Request, res: Response) => {
             isDeleted: { $ne: true }
         })
             .select(
-                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status"
+                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
             ).populate({
                 path: "samplingAddress",
                 select: "country state",
@@ -958,7 +993,7 @@ export const samplesByManagerId = async (req: Request, res: Response) => {
 
         return res.status(200).json({
             status: true,
-            data: samples,
+            data: await withIndentAction(withOutOfScopeFlag(samples)),
         });
     } catch (error) {
         console.error(error);

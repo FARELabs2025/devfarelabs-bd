@@ -25,6 +25,8 @@ const indentPrintCss = `
     .page > tbody > tr.flow > td { break-inside: auto; page-break-inside: auto; }
     .items thead { display: table-header-group; }
     .items tbody tr { break-inside: avoid; page-break-inside: avoid; }
+    .footer-right { padding: 10px 12px; }
+    .totals { padding: 0; width: 100%; }
 `;
 
 function partyBlock(party?: IRaised): string {
@@ -99,21 +101,26 @@ function buildIndentHtml(
 <html>
 <head>
   <meta charset="utf-8" />
-  <style>${documentCss}</style>
+  <style>${documentCss}
+    ${indentPrintCss}
+  </style>
 </head>
 <body>
   <table class="page">
-    <tr>
-      <td colspan="2" class="header">
-        ${letterheadHtml({
-            title: "Indent",
-            email: letterhead.email,
-            phone: letterhead.phone,
-            logoUri,
-        })}
-      </td>
-    </tr>
-    <tr>
+    <thead>
+      <tr>
+        <td colspan="2" class="header">
+          ${letterheadHtml({
+              title: "Indent",
+              email: letterhead.email,
+              phone: letterhead.phone,
+              logoUri,
+          })}
+        </td>
+      </tr>
+    </thead>
+    <tbody>
+    <tr class="keep">
       <td>
         <table class="kv">
           ${kvRow("Indent No.", indent.indent_no)}
@@ -128,7 +135,7 @@ function buildIndentHtml(
         </table>
       </td>
     </tr>
-    <tr>
+    <tr class="keep">
       <td class="party-cell">
         <div class="band">Indent Raised To</div>
         <div class="party-body">${partyBlock(indent.indent_raised_to)}</div>
@@ -138,13 +145,13 @@ function buildIndentHtml(
         <div class="party-body">${partyBlock(indent.indent_raised_by)}</div>
       </td>
     </tr>
-    <tr>
+    <tr class="keep">
       <td colspan="2" class="subject">
         <div class="label">Subject :</div>
         <div>${escapeHtml(indent.subject)}</div>
       </td>
     </tr>
-    <tr>
+    <tr class="flow">
       <td colspan="2" class="items-wrap">
         <table class="items">
           <thead>
@@ -165,7 +172,7 @@ function buildIndentHtml(
         </table>
       </td>
     </tr>
-    <tr>
+    <tr class="keep">
       <td class="footer-left">
         <div>Total In Words</div>
         <div class="words">${escapeHtml(amountInIndianRupeeWords(grandTotal))}</div>
@@ -181,6 +188,7 @@ function buildIndentHtml(
         </table>
       </td>
     </tr>
+    </tbody>
   </table>
 </body>
 </html>`;
