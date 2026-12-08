@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { routeParam } from "../../utils/routeParam";
 import mongoose from "mongoose";
 import logger from "../../utils/logger";
 import Quotation, {
@@ -444,7 +443,7 @@ export const createQuotation = async (req: Request, res: Response) => {
 
 export const updateQuotation = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -613,7 +612,7 @@ export const getAllQuotation = async (req: Request, res: Response) => {
 
 export const getQuotById = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -646,7 +645,7 @@ export const getQuotById = async (req: Request, res: Response) => {
 
 export const getQuotByUserId = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,

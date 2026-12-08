@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { routeParam } from "../../utils/routeParam";
 import mongoose from "mongoose";
 import logger from "../../utils/logger";
 import TPOrder from "../../models/TPOrder.model";
@@ -336,7 +335,7 @@ export const createTPOrder = async (req: Request, res: Response) => {
 
 export const updateTPOrder = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -463,7 +462,7 @@ export const getAllTPOrder = async (req: Request, res: Response) => {
 
 export const getTPOrderById = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -505,9 +504,9 @@ export const getTPOrderById = async (req: Request, res: Response) => {
 
 export const getTPOrderByUserId = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({  
+            return res.status(400).json({
                 status: false,
                 message: "Invalid user id"
             })
@@ -520,7 +519,7 @@ export const getTPOrderByUserId = async (req: Request, res: Response) => {
         })
         // .populate("jobDetails.accountManagerName", "fullName email")
         // .populate("createdBy", "fullName email").sort({createdAt: -1});
-        
+
         if (order.length === 0) {
             return res.status(404).json({
                 status: false,

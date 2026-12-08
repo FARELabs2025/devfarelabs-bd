@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { routeParam } from "../../utils/routeParam";
 import mongoose from "mongoose";
 import logger from "../../utils/logger";
 import Indent, { IProduct, IRaised } from "../../models/indent.model";
@@ -188,11 +187,11 @@ function validateProducts(
 
         validated.push({
             item_description: String(p.item_description).trim(),
-            hsn_sac: String(p.hsn_sac).trim(),
+            // hsn_sac: String(p.hsn_sac).trim(),
             qty: Number(p.qty),
             rate: Number(p.rate),
-            c_gst: Number(cGst),
-            s_gst: Number(sGst),
+            //  c_gst: Number(cGst),
+            //  s_gst: Number(sGst),
             amount: Number(amount),
         });
     }
@@ -345,7 +344,7 @@ export const createIndent = async (req: Request, res: Response) => {
 
 export const updateIndent = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -462,7 +461,7 @@ export const getAllIndent = async (req: Request, res: Response) => {
 
 export const getIndentByUserId = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -500,7 +499,7 @@ export const getIndentByUserId = async (req: Request, res: Response) => {
 
 export const getIndentById = async (req: Request, res: Response) => {
     try {
-        const id = routeParam(req.params.id);
+        const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
