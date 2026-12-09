@@ -70,6 +70,7 @@ export const annextureSchema = z.object({
 const parameterSchema = z.object({
   name: z.string(),
   method: z.string().optional(),
+  isOutOfScope: z.boolean().optional(),
 });
 
 const customFieldSchema = z.object({
@@ -85,6 +86,7 @@ const sampleItemSchema = z.object({
   documentFileName: z.string().optional(),
   parameters: z.array(parameterSchema).min(1, "At least one parameter is required"),
   customFields: z.array(customFieldSchema).optional(),
+  isOutOfScope: z.boolean().optional(),
   batchNo: z.string().optional(),
   mfgDate: z.string().optional(),
   expDate: z.string().optional(),

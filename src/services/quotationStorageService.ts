@@ -1,5 +1,6 @@
 import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { s3Client, quotationConfig } from '../config/s3Config';
+import fs from 'fs/promises';
 import path from 'path';
 
 export interface QuotationUploadResult {
@@ -18,6 +19,26 @@ export interface QuotationUploadResult {
  */
 const sanitizeForKey = (value: string): string =>
     value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+
+const localPublicBase = (): string => {
+    const configured = process.env.PUBLIC_FILE_BASE_URL?.trim();
+    if (configured) return configured.replace(/\/$/, '');
+    return 'http://localhost:3004';
+};
+
+const saveLocalFile = async (
+    folder: string,
+    storedName: string,
+    buffer: Buffer
+): Promise<{ url: string; key: string }> => {
+    const dir = path.join(process.cwd(), 'uploads', folder);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, storedName), buffer);
+    return {
+        url: `${localPublicBase()}/uploads/${folder}/${storedName}`,
+        key: `local/${folder}/${storedName}`,
+    };
+};
 
 /**
  * Uploads a quotation document to the bd-next S3 bucket.
@@ -76,10 +97,17 @@ export const uploadQuotationToS3 = async (
             uploadedAt: new Date(),
         };
     } catch (error) {
-        console.error('Error uploading quotation document to S3:', error);
-        throw new Error(
-            `Failed to upload quotation document: ${error instanceof Error ? error.message : 'Unknown error'}`
-        );
+        console.warn('S3 quotation upload failed, saving the file locally:', error);
+        const local = await saveLocalFile(quotationConfig.folder, fileName, file.buffer);
+        return {
+            url: local.url,
+            key: local.key,
+            bucket: 'local',
+            fileName: file.originalname,
+            fileSize: file.size,
+            contentType: file.mimetype,
+            uploadedAt: new Date(),
+        };
     }
 };
 

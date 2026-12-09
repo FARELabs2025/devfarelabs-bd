@@ -1,5 +1,6 @@
 import { PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { s3Client, additionalDocConfig } from '../config/s3Config';
+import fs from 'fs/promises';
 import path from 'path';
 
 export interface AdditionalDocUploadResult {
@@ -18,6 +19,26 @@ export interface AdditionalDocUploadResult {
  */
 const sanitizeForKey = (value: string): string =>
     value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+
+const localPublicBase = (): string => {
+    const configured = process.env.PUBLIC_FILE_BASE_URL?.trim();
+    if (configured) return configured.replace(/\/$/, '');
+    return 'http://localhost:3004';
+};
+
+const saveLocalFile = async (
+    folder: string,
+    storedName: string,
+    buffer: Buffer
+): Promise<{ url: string; key: string }> => {
+    const dir = path.join(process.cwd(), 'uploads', folder);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, storedName), buffer);
+    return {
+        url: `${localPublicBase()}/uploads/${folder}/${storedName}`,
+        key: `local/${folder}/${storedName}`,
+    };
+};
 
 /**
  * Uploads an additional SSF document to the bd-next S3 bucket.
@@ -70,10 +91,17 @@ export const uploadAdditionalDocToS3 = async (
             uploadedAt: new Date(),
         };
     } catch (error) {
-        console.error('Error uploading additional document to S3:', error);
-        throw new Error(
-            `Failed to upload additional document: ${error instanceof Error ? error.message : 'Unknown error'}`
-        );
+        console.warn('S3 additional document upload failed, saving the file locally:', error);
+        const local = await saveLocalFile(additionalDocConfig.folder, fileName, file.buffer);
+        return {
+            url: local.url,
+            key: local.key,
+            bucket: 'local',
+            fileName: file.originalname,
+            fileSize: file.size,
+            contentType: file.mimetype,
+            uploadedAt: new Date(),
+        };
     }
 };
 
@@ -102,6 +130,11 @@ export const deleteAdditionalDocFromS3 = async (key: string): Promise<boolean> =
  * does not depend on the object being publicly readable.
  */
 export const getAdditionalDocBuffer = async (key: string): Promise<Buffer> => {
+    if (key.startsWith('local/')) {
+        const relative = key.slice('local/'.length);
+        return fs.readFile(path.join(process.cwd(), 'uploads', relative));
+    }
+
     const response = await s3Client.send(
         new GetObjectCommand({
             Bucket: additionalDocConfig.bucketName,
