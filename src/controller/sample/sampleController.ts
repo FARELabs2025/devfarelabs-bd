@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import logger from "../../utils/logger";
-import SampleForm from "../../models/sampleForm.model";
+import SampleForm, { SAMPLING_RECEIVING_METHOD } from "../../models/sampleForm.model";
 import SsfOutOfScopeOrder from "../../models/ssfOutOfScopeOrder.model";
 import { ObjectId } from "mongodb";
 import userDetailsModel from "../../models/userDetails.model";
@@ -18,6 +18,22 @@ const IST_TIMEZONE = "Asia/Kolkata";
 
 function nowIST() {
     return moment().tz(IST_TIMEZONE).toDate();
+}
+
+function resolveGeneratedStatus(status: string, sampleReceivingMethod?: string) {
+    if (status === "draft") {
+        return status;
+    }
+
+    const method = String(sampleReceivingMethod || "").toLowerCase();
+    if (
+        method === SAMPLING_RECEIVING_METHOD.SAMPLING ||
+        method === SAMPLING_RECEIVING_METHOD.PICKUP
+    ) {
+        return "schedule";
+    }
+
+    return status;
 }
 
 /**
@@ -133,6 +149,8 @@ type AddressInput = {
     district: string;
     pincode: string;
     country: string;
+    latitude?: number;
+    longitude?: number;
     addressType: string;
 };
 
@@ -154,6 +172,14 @@ const findOrCreateAddress = async (addressDetails: AddressInput) => {
     });
 
     if (existingAddress) {
+        if (
+            typeof addressDetails.latitude === "number" &&
+            typeof addressDetails.longitude === "number"
+        ) {
+            existingAddress.latitude = addressDetails.latitude;
+            existingAddress.longitude = addressDetails.longitude;
+            await existingAddress.save();
+        }
         return existingAddress._id;
     }
 
@@ -580,7 +606,7 @@ export const createSampleForm = async (req: Request, res: Response) => {
             documents: validatedData.documents,
             additionalDocuments: validatedData.additionalDocuments || [],
             samples: validatedData.samples,
-            status: validatedData.status,
+            status: resolveGeneratedStatus(validatedData.status, validatedData.sampleReceivingMethod),
             safeDelete: validatedData.safeDelete,
             bookingLocation: validatedData.bookingLocation || "L-17",
             ...(quotationPayload
@@ -2152,7 +2178,7 @@ export const updateSampleForm = async (req: Request, res: Response) => {
             documents: validatedData.documents,
             additionalDocuments: validatedData.additionalDocuments || [],
             samples: validatedData.samples,
-            status: validatedData.status,
+            status: resolveGeneratedStatus(validatedData.status, validatedData.sampleReceivingMethod),
             safeDelete: validatedData.safeDelete,
             bookingLocation: validatedData.bookingLocation || "L-17",
         };
