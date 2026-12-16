@@ -171,7 +171,7 @@ export const sampleFormSchema = z.object({
   documents: z.string().optional(),
   additionalDocuments: z.array(additionalDocumentSchema).optional(),
   samples: z.array(sampleItemSchema).min(1, "At least one sample is required"),
-  status: z.enum(['draft', 'generated']).default('draft'),
+  status: z.enum(['draft', 'generated', 'ssf_generated']).default('draft'),
   safeDelete: z.boolean().default(false),
   bookingLocation: z.enum(["L-17", "D-28"]).default("L-17"),
 }).refine((data) => {

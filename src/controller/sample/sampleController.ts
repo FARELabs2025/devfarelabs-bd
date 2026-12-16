@@ -33,7 +33,7 @@ function resolveGeneratedStatus(status: string, sampleReceivingMethod?: string) 
         return "schedule";
     }
 
-    return status;
+    return "ssf_generated";
 }
 
 /**
