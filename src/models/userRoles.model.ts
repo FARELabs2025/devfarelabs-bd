@@ -3,6 +3,7 @@ import mongoose, { Document, Schema } from "mongoose";
 export interface IUserRoles extends Document {
     roleName: string;
     description: string;
+    apps: Array<'fare_lims' | 'farelabs_bd' | 'farelabs_sample' | 'farelabs_executive'>;
     permissions: [{
         moduleName: 'bd' | 'lab' | 'report' | 'sample' | 'parameter' | 'user' | 'settings' | 'indent';
         actions: {
@@ -27,6 +28,13 @@ const userRoleSchema: Schema = new Schema({
     },
     description: {
         type: String
+    },
+    apps: {
+        type: [{
+            type: String,
+            enum: ['fare_lims', 'farelabs_bd', 'farelabs_sample', 'farelabs_executive'],
+        }],
+        default: [],
     },
     permissions: [{
         moduleName: {

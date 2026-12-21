@@ -4,6 +4,15 @@ import { string } from "zod";
 
 const IST_TIMEZONE = "Asia/Kolkata";
 
+export type Status = 'schedule' | 'draft' | 'ssf_generated';
+
+export enum SAMPLING_RECEIVING_METHOD {
+    COURIER = 'courier',
+    SAMPLING = 'sampling',
+    PICKUP = 'pickup',
+    IN_HAND = 'inHand',
+}
+
 function nowIST() {
     return moment().tz(IST_TIMEZONE).toDate();
 }
@@ -141,7 +150,7 @@ export interface ISampleForm extends Document {
     contactPersonTwo: mongoose.Types.ObjectId,
     contactPersonThree: mongoose.Types.ObjectId,
 
-    sampleReceivingMethod: string;
+    sampleReceivingMethod: SAMPLING_RECEIVING_METHOD;
     awbNumber: string;
     samplingExecutiveName: string;
     samplingExecutiveMobile: string;
@@ -155,7 +164,7 @@ export interface ISampleForm extends Document {
 
     bookingLocation: "L-17" | "D-28";
 
-    status: string;
+    status: Status;
     safeDelete: boolean;
 
     createdAt: Date | string;
@@ -383,7 +392,7 @@ const sampleForm: Schema = new Schema(
         },
         sampleReceivingMethod: {
             type: String,
-            enum: ["courier", "pickup", "sampling", "inHand"],
+            enum: Object.values(SAMPLING_RECEIVING_METHOD),
             required: true
         },
         awbNumber: {
@@ -531,7 +540,7 @@ const sampleForm: Schema = new Schema(
         },
         status: {
             type: String,
-            enum: ['draft', 'generated'],
+            enum: ['schedule', 'draft', 'ssf_generated'],
             default: 'draft'
         },
         createdAt: {
@@ -594,19 +603,22 @@ sampleForm.pre('save', function (next) {
 
     const method = this.sampleReceivingMethod as string;
 
-    if (method === 'courier' && !this.awbNumber) {
+    if (method === SAMPLING_RECEIVING_METHOD.COURIER && !this.awbNumber) {
         return next(new Error('AWB Number is required when sample receiving method is courier'));
     }
 
-    if ((method === 'pickup' || method === 'sampling') && !this.samplingExecutiveName) {
+    if (
+        (method === SAMPLING_RECEIVING_METHOD.PICKUP || method === SAMPLING_RECEIVING_METHOD.SAMPLING) &&
+        !this.samplingExecutiveName
+    ) {
         return next(new Error('Sampling Executive Name is required when sample receiving method is pickup or sampling'));
     }
 
-    if (method !== 'courier') {
+    if (method !== SAMPLING_RECEIVING_METHOD.COURIER) {
         this.awbNumber = undefined;
     }
 
-    if (method !== 'pickup' && method !== 'sampling') {
+    if (method !== SAMPLING_RECEIVING_METHOD.PICKUP && method !== SAMPLING_RECEIVING_METHOD.SAMPLING) {
         this.samplingExecutiveName = undefined;
         this.samplingExecutiveMobile = undefined;
     }
