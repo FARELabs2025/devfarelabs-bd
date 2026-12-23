@@ -10,6 +10,7 @@ import path from "path";
 import fs from "fs";
 import moment from "moment-timezone";
 import { sampleFormSchema, SampleFormInput } from "../../validators/sampleFormValidator";
+import { resolveEntryAndExecutive } from "../../utils/entryExecutive";
 import { uploadQuotationToS3 } from "../../services/quotationStorageService";
 import { uploadAdditionalDocToS3, getAdditionalDocBuffer } from "../../services/additionalDocStorageService";
 import { PDFDocument } from "pdf-lib";
@@ -565,6 +566,16 @@ export const createSampleForm = async (req: Request, res: Response) => {
         const bookingDate = parseAsUTCDate(validatedData.bookingDate);
         const samplingDate = parseAsUTCDate(validatedData.samplingDate);
         const quotationPayload = buildQuotationData(validatedData.quotation);
+        const entryExecutive = await resolveEntryAndExecutive(
+            validatedData.sampleReceivingMethod,
+            {
+                entryId: validatedData.entryId,
+                executiveId: validatedData.executiveId,
+                samplingExecutiveName: validatedData.samplingExecutiveName,
+                samplingExecutiveMobile: validatedData.samplingExecutiveMobile,
+            },
+            !isDraft
+        );
 
         const sampleFormData: Record<string, unknown> = {
             ssfNumber,
@@ -597,8 +608,10 @@ export const createSampleForm = async (req: Request, res: Response) => {
             contactPersonThree: contactPersonThreeId,
             sampleReceivingMethod: validatedData.sampleReceivingMethod,
             awbNumber: validatedData.awbNumber,
-            samplingExecutiveName: validatedData.samplingExecutiveName,
-            samplingExecutiveMobile: validatedData.samplingExecutiveMobile,
+            entryId: entryExecutive.entryId,
+            executiveId: entryExecutive.executiveId,
+            samplingExecutiveName: entryExecutive.samplingExecutiveName,
+            samplingExecutiveMobile: entryExecutive.samplingExecutiveMobile,
             sampleCollectionMethod: validatedData.sampleCollectionMethod,
             typeOfSample: validatedData.typeOfSample,
             conformity: validatedData.conformity,
@@ -650,6 +663,13 @@ export const createSampleForm = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error(error);
+        if (error instanceof Error && /entry|executive/i.test(error.message)) {
+            return res.status(400).json({
+                status: false,
+                message: error.message,
+            });
+        }
+
         logger.error("Error creating sample form", {
             service: "sample",
             error: error instanceof Error ? error.message : "Unknown error",
@@ -957,7 +977,7 @@ export const samplesByUserId = async (req: Request, res: Response) => {
             isDeleted: { $ne: true }
         })
             .select(
-                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
+                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod sampleReceivingMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
             ).populate({
                 path: "samplingAddress",
                 select: "country state",
@@ -1006,7 +1026,7 @@ export const samplesByManagerId = async (req: Request, res: Response) => {
             isDeleted: { $ne: true }
         })
             .select(
-                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
+                "_id ssfNumber userId managerId companyName bookingDate samplingDate sourceOfLead typeOfSample sampleCollectionMethod sampleReceivingMethod status samples.isOutOfScope samples.parameters.isOutOfScope"
             ).populate({
                 path: "samplingAddress",
                 select: "country state",
@@ -2137,6 +2157,16 @@ export const updateSampleForm = async (req: Request, res: Response) => {
 
         const bookingDate = parseAsUTCDate(validatedData.bookingDate);
         const samplingDate = parseAsUTCDate(validatedData.samplingDate);
+        const entryExecutive = await resolveEntryAndExecutive(
+            validatedData.sampleReceivingMethod,
+            {
+                entryId: validatedData.entryId,
+                executiveId: validatedData.executiveId,
+                samplingExecutiveName: validatedData.samplingExecutiveName,
+                samplingExecutiveMobile: validatedData.samplingExecutiveMobile,
+            },
+            !isDraft
+        );
 
         // Build update data - only include ssfNumber if it's actually changing
         const updateData: any = {
@@ -2169,8 +2199,10 @@ export const updateSampleForm = async (req: Request, res: Response) => {
             contactPersonThree: contactPersonThreeId,
             sampleReceivingMethod: validatedData.sampleReceivingMethod,
             awbNumber: validatedData.awbNumber,
-            samplingExecutiveName: validatedData.samplingExecutiveName,
-            samplingExecutiveMobile: validatedData.samplingExecutiveMobile,
+            entryId: entryExecutive.entryId ?? null,
+            executiveId: entryExecutive.executiveId ?? null,
+            samplingExecutiveName: entryExecutive.samplingExecutiveName,
+            samplingExecutiveMobile: entryExecutive.samplingExecutiveMobile,
             sampleCollectionMethod: validatedData.sampleCollectionMethod,
             typeOfSample: validatedData.typeOfSample,
             conformity: validatedData.conformity,
@@ -2238,6 +2270,12 @@ export const updateSampleForm = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error(error);
+        if (error instanceof Error && /entry|executive/i.test(error.message)) {
+            return res.status(400).json({
+                status: false,
+                message: error.message,
+            });
+        }
         logger.error("Error updating sample form", {
             service: "sample",
             error: error instanceof Error ? error.message : "Unknown error",
