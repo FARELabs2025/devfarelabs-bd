@@ -98,6 +98,7 @@ export interface ISsfOutOfScopeOrder extends Document {
     quotationDate?: Date;
     quotationFile?: IOrderFile;
     paymentProofFile?: IOrderFile;
+    customerName: string;
     companyName: string;
     address: string;
     bankAccount: string;
@@ -114,6 +115,7 @@ export interface ISsfOutOfScopeOrder extends Document {
     quotationPrice: number;
     indentPrice: number;
     margin: number;
+    advanceReceived: number;
     complianceStatus: string;
     approvedBy?: mongoose.Types.ObjectId;
     approvedAt?: Date;
@@ -237,6 +239,7 @@ const ssfOutOfScopeOrderSchema = new Schema<ISsfOutOfScopeOrder>(
         quotationDate: { type: Date },
         quotationFile: { type: fileSchema },
         paymentProofFile: { type: fileSchema },
+        customerName: { type: String, trim: true, default: "" },
         companyName: { type: String, required: true, trim: true },
         address: { type: String, required: true, trim: true },
         bankAccount: { type: String, trim: true, default: "" },
@@ -252,6 +255,7 @@ const ssfOutOfScopeOrderSchema = new Schema<ISsfOutOfScopeOrder>(
         quotationPrice: { type: Number, default: 0 },
         indentPrice: { type: Number, default: 0 },
         margin: { type: Number, default: 0 },
+        advanceReceived: { type: Number, default: 0, min: 0 },
         complianceStatus: { type: String, trim: true, default: "generated_before_compliance" },
         approvedBy: { type: Schema.Types.ObjectId, ref: "userDetails" },
         approvedAt: { type: Date },

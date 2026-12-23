@@ -1433,8 +1433,8 @@ export const downloadSSF = async (req: Request, res: Response) => {
                 let parameterList: Array<{ name: string; method?: string }> = [];
                 
                 if (Array.isArray(parameters)) {
-                    // New format: parameters is an array of { name, method }
-                    parameterList = parameters;
+                    // Out-of-scope parameters stay on the record for the indent, but not on the customer SSF.
+                    parameterList = parameters.filter((parameter: { isOutOfScope?: boolean }) => !parameter?.isOutOfScope);
                 } else if (parameters && parameters.name) {
                     // Legacy format: parameters is an object with joined strings
                     const parameterNames = parameters.name.split('\n').filter((p: string) => p.trim());

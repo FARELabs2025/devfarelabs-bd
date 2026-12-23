@@ -14,6 +14,7 @@ type ParsedOrder = {
     quotationDate?: Date;
     quotationFile?: IOrderFile;
     paymentProofFile?: IOrderFile;
+    customerName: string;
     companyName: string;
     address: string;
     bankAccount: string;
@@ -25,6 +26,7 @@ type ParsedOrder = {
     contactNo: string;
     subject: string;
     samples: IOutOfScopeSample[];
+    advanceReceived: number;
     createdBy: string;
 };
 
@@ -282,6 +284,9 @@ async function parseOrderBody(
     if (!isNonEmptyString(body.quotationNumber)) {
         return { ok: false, status: 400, message: "quotationNumber is required" };
     }
+    if (!isNonEmptyString(body.customerName)) {
+        return { ok: false, status: 400, message: "customerName is required" };
+    }
 
     let quotationDate: Date | undefined;
     if (body.quotationDate !== undefined && body.quotationDate !== null && body.quotationDate !== "") {
@@ -297,6 +302,13 @@ async function parseOrderBody(
     const paymentProofFile = parseOptionalFile(body.paymentProofFile, "paymentProofFile");
     if (!paymentProofFile.ok) return { ok: false, status: 400, message: paymentProofFile.message };
     if (!paymentProofFile.data) return { ok: false, status: 400, message: "A payment proof document is required" };
+    if (body.advanceReceived === undefined || body.advanceReceived === null || body.advanceReceived === "") {
+        return { ok: false, status: 400, message: "advanceReceived is required" };
+    }
+    const advanceReceived = Number(body.advanceReceived);
+    if (!Number.isFinite(advanceReceived) || advanceReceived < 0) {
+        return { ok: false, status: 400, message: "advanceReceived must be a number greater than or equal to 0" };
+    }
 
     const samples = parseSamples(body.samples);
     if (!samples.ok) return { ok: false, status: 400, message: samples.message };
@@ -310,6 +322,7 @@ async function parseOrderBody(
             quotationDate,
             quotationFile: quotationFile.data,
             paymentProofFile: paymentProofFile.data,
+            customerName: body.customerName.trim(),
             companyName: body.companyName.trim(),
             address: body.address.trim(),
             bankAccount: isNonEmptyString(body.bankAccount) ? body.bankAccount.trim() : "",
@@ -321,6 +334,7 @@ async function parseOrderBody(
             contactNo: body.contactNo.trim(),
             subject: body.subject.trim(),
             samples: samples.data,
+            advanceReceived: round2(advanceReceived),
             createdBy: userId,
         },
     };
@@ -375,6 +389,7 @@ function toDocument(data: ParsedOrder) {
         quotationDate: data.quotationDate,
         quotationFile: data.quotationFile,
         paymentProofFile: data.paymentProofFile,
+        customerName: data.customerName,
         companyName: data.companyName,
         address: data.address,
         bankAccount: data.bankAccount,
@@ -386,6 +401,7 @@ function toDocument(data: ParsedOrder) {
         contactNo: data.contactNo,
         subject: data.subject,
         samples: data.samples,
+        advanceReceived: data.advanceReceived,
     };
 }
 
