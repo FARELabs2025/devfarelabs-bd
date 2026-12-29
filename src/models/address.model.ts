@@ -15,6 +15,8 @@ export interface IAddress extends Document {
   country: string;
   addressType: AddressType;
   isDefault: boolean;
+  latitude?: number;
+  longitude?: number;
 }
 
 const address: Schema = new Schema(
@@ -48,6 +50,12 @@ const address: Schema = new Schema(
       type: String,
       required: true,
       enum: ["sample", "reporting", "courier", "invoice"],
+    },
+    latitude: {
+      type: Number,
+    },
+    longitude: {
+      type: Number,
     },
     createdAt: {
       type: Date,

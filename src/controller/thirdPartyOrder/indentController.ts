@@ -4,6 +4,7 @@ import logger from "../../utils/logger";
 import Indent, { IProduct, IRaised } from "../../models/indent.model";
 import userDetails from "../../models/userDetails.model";
 import { object, promise } from "zod";
+import { routeParam } from "../../utils/routeParam";
 
 
 function getCurrentFinancialYear(): string {
@@ -344,7 +345,7 @@ export const createIndent = async (req: Request, res: Response) => {
 
 export const updateIndent = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -461,7 +462,7 @@ export const getAllIndent = async (req: Request, res: Response) => {
 
 export const getIndentByUserId = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -499,7 +500,7 @@ export const getIndentByUserId = async (req: Request, res: Response) => {
 
 export const getIndentById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,

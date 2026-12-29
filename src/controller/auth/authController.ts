@@ -5,6 +5,7 @@ import userRolesModel from "../../models/userRoles.model";
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { ObjectId } from "mongodb";
+import { routeParam } from "../../utils/routeParam";
 import { uploadFileToS3 } from "../../services/uploadService";
 import { uploadConfig } from "../../config/s3Config";
 
@@ -235,7 +236,7 @@ export const createUser = async (req: Request, res: Response) => {
 
 export const updateUser = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         const { 
             userName, 
             fullName, 
@@ -366,7 +367,7 @@ export const updateUser = async (req: Request, res: Response) => {
 
 export const getUserById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
 
         if (!id) {
             return res.status(400).json({
@@ -563,7 +564,7 @@ export const getAllUser = async(req: Request, res: Response) => {
 
 export const deleteUser = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = routeParam(req.params.id);
 
 
     if (!id ) {

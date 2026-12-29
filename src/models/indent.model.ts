@@ -9,11 +9,11 @@ export interface IRaised {
 
 export interface IProduct {
     item_description: string;
-    hsn_sac: string;
+    hsn_sac?: string;
     qty: number;
     rate: number;
-    c_gst: number;
-    s_gst: number;
+    c_gst?: number;
+    s_gst?: number;
     amount: number;
 }
 

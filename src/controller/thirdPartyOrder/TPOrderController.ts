@@ -4,6 +4,7 @@ import logger from "../../utils/logger";
 import TPOrder from "../../models/TPOrder.model";
 import userDetails from "../../models/userDetails.model";
 import { orderDetails } from "../sample/dashboardController";
+import { routeParam } from "../../utils/routeParam";
 
 export const createTPOrder = async (req: Request, res: Response) => {
     try {
@@ -335,7 +336,7 @@ export const createTPOrder = async (req: Request, res: Response) => {
 
 export const updateTPOrder = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -462,7 +463,7 @@ export const getAllTPOrder = async (req: Request, res: Response) => {
 
 export const getTPOrderById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -504,7 +505,7 @@ export const getTPOrderById = async (req: Request, res: Response) => {
 
 export const getTPOrderByUserId = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,

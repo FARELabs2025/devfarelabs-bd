@@ -6,6 +6,7 @@ import SampleForm from "../../models/sampleForm.model";
 import userDetails from "../../models/userDetails.model";
 import Indent from "../../models/indent.model";
 import { generateOutOfScopeIndentPdf } from "../../services/indentPdfService";
+import { routeParam } from "../../utils/routeParam";
 
 type ParsedOrder = {
     ssfId?: string;
@@ -455,7 +456,7 @@ export const createSsfOutOfScopeOrder = async (req: Request, res: Response) => {
 
 export const updateSsfOutOfScopeOrder = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!id || !mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ status: false, message: "Order id must be a valid ObjectId" });
         }
@@ -523,7 +524,7 @@ export const updateSsfOutOfScopeOrder = async (req: Request, res: Response) => {
 
 export const getSsfOutOfScopeOrderBySsf = async (req: Request, res: Response) => {
     try {
-        const { ssfId } = req.params;
+        const ssfId = routeParam(req.params.ssfId);
         if (!ssfId || !mongoose.Types.ObjectId.isValid(ssfId)) {
             return res.status(400).json({ status: false, message: "ssfId must be a valid ObjectId" });
         }
@@ -549,7 +550,7 @@ export const getSsfOutOfScopeOrderBySsf = async (req: Request, res: Response) =>
 
 export const getSsfOutOfScopeOrderById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!id || !mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ status: false, message: "Order id must be a valid ObjectId" });
         }
@@ -638,7 +639,7 @@ export const listSsfOutOfScopeOrders = async (req: Request, res: Response) => {
 
 export const downloadSsfOutOfScopeOrder = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!id || !mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({ status: false, message: "Order id must be a valid ObjectId" });
         }
