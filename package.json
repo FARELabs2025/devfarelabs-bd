@@ -6,7 +6,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "tsc && cp -r src/view dist/ && cp -r src/images dist/",
+    "build": "tsc && node -e \"require('node:fs').cpSync('src/view','dist/view',{recursive:true}); require('node:fs').cpSync('src/images','dist/images',{recursive:true})\"",
     "start": "node dist/server.js"
   },
   "license": "ISC",

@@ -7,6 +7,7 @@ import Quotation, {
     IProducts,
 } from "../../models/quotation.model";
 import userDetails from "../../models/userDetails.model";
+import { routeParam } from "../../utils/routeParam";
 
 async function calculateQuotationNo(accountManagerId: string): Promise<string> {
     const user = await userDetails
@@ -443,7 +444,7 @@ export const createQuotation = async (req: Request, res: Response) => {
 
 export const updateQuotation = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -612,7 +613,7 @@ export const getAllQuotation = async (req: Request, res: Response) => {
 
 export const getQuotById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,
@@ -645,7 +646,7 @@ export const getQuotById = async (req: Request, res: Response) => {
 
 export const getQuotByUserId = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = routeParam(req.params.id);
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 status: false,

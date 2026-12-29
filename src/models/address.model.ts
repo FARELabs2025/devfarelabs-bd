@@ -13,6 +13,8 @@ export interface IAddress extends Document {
   district: string;
   pincode: string;
   country: string;
+  latitude?: number;
+  longitude?: number;
   addressType: AddressType;
   isDefault: boolean;
 }
@@ -44,6 +46,8 @@ const address: Schema = new Schema(
       // required: true,
       trim: true,
     },
+    latitude: { type: Number },
+    longitude: { type: Number },
     addressType: {
       type: String,
       required: true,
