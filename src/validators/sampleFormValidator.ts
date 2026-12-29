@@ -162,6 +162,8 @@ export const sampleFormSchema = z.object({
   contactPersonThree: contactDetailsSchemaOptional.optional(),
   sampleReceivingMethod: z.enum(["courier", "pickup", "sampling", "inHand"]),
   awbNumber: z.string().optional(),
+  entryId: objectIdSchema.optional(),
+  executiveId: objectIdSchema.optional(),
   samplingExecutiveName: z.string().optional(),
   samplingExecutiveMobile: z.string().optional(),
   sampleCollectionMethod: z.string().optional(),
@@ -184,15 +186,21 @@ export const sampleFormSchema = z.object({
   message: "AWB Number is required when sample receiving method is courier",
   path: ["awbNumber"],
 }).refine((data) => {
-  // Validate sampling executive name is required when method is pickup or sampling
-  if ((data.sampleReceivingMethod === 'pickup' || data.sampleReceivingMethod === 'sampling') && 
-      !data.samplingExecutiveName) {
+  if ((data.sampleReceivingMethod === "courier" || data.sampleReceivingMethod === "inHand") && !data.entryId) {
     return false;
   }
   return true;
 }, {
-  message: "Sampling Executive Name is required when sample receiving method is pickup or sampling",
-  path: ["samplingExecutiveName"],
+  message: "Entry number is required when sample receiving method is courier or in hand",
+  path: ["entryId"],
+}).refine((data) => {
+  if ((data.sampleReceivingMethod === "pickup" || data.sampleReceivingMethod === "sampling") && !data.executiveId) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Sampling executive is required when sample receiving method is pickup or sampling",
+  path: ["executiveId"],
 });
 
 export type SampleFormInput = z.infer<typeof sampleFormSchema>;

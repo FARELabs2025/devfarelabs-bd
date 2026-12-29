@@ -152,6 +152,8 @@ export interface ISampleForm extends Document {
 
     sampleReceivingMethod: SAMPLING_RECEIVING_METHOD;
     awbNumber: string;
+    entryId?: mongoose.Types.ObjectId;
+    executiveId?: mongoose.Types.ObjectId;
     samplingExecutiveName: string;
     samplingExecutiveMobile: string;
     sampleCollectionMethod: string;
@@ -399,6 +401,16 @@ const sampleForm: Schema = new Schema(
             type: String,
             trim: true,
         },
+        entryId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Entry",
+            required: false,
+        },
+        executiveId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Executive",
+            required: false,
+        },
         samplingExecutiveName: {
             type: String,
             trim: true,
@@ -607,18 +619,34 @@ sampleForm.pre('save', function (next) {
         return next(new Error('AWB Number is required when sample receiving method is courier'));
     }
 
+    const isDraft = this.status === "draft";
+
     if (
-        (method === SAMPLING_RECEIVING_METHOD.PICKUP || method === SAMPLING_RECEIVING_METHOD.SAMPLING) &&
-        !this.samplingExecutiveName
+        !isDraft &&
+        (method === SAMPLING_RECEIVING_METHOD.COURIER || method === SAMPLING_RECEIVING_METHOD.IN_HAND) &&
+        !this.entryId
     ) {
-        return next(new Error('Sampling Executive Name is required when sample receiving method is pickup or sampling'));
+        return next(new Error('Entry number is required when sample receiving method is courier or in hand'));
+    }
+
+    if (
+        !isDraft &&
+        (method === SAMPLING_RECEIVING_METHOD.PICKUP || method === SAMPLING_RECEIVING_METHOD.SAMPLING) &&
+        !this.executiveId
+    ) {
+        return next(new Error('Sampling executive is required when sample receiving method is pickup or sampling'));
     }
 
     if (method !== SAMPLING_RECEIVING_METHOD.COURIER) {
         this.awbNumber = undefined;
     }
 
+    if (method !== SAMPLING_RECEIVING_METHOD.COURIER && method !== SAMPLING_RECEIVING_METHOD.IN_HAND) {
+        this.entryId = undefined;
+    }
+
     if (method !== SAMPLING_RECEIVING_METHOD.PICKUP && method !== SAMPLING_RECEIVING_METHOD.SAMPLING) {
+        this.executiveId = undefined;
         this.samplingExecutiveName = undefined;
         this.samplingExecutiveMobile = undefined;
     }
